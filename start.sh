@@ -6,8 +6,8 @@
 set -eo pipefail
 cd "$(dirname "$0")"
 export NG_CLI_ANALYTICS=false
-# rebuild when the code changed since the last build (for example after git pull)
-REV=$( (git rev-parse HEAD 2>/dev/null) || echo none )
+# rebuild when the code changed since the last build
+REV=$(find backend/src backend/package.json frontend/src frontend/public frontend/package.json -type f ! -name .DS_Store -exec cksum {} + | sort | cksum | cut -d" " -f1)
 if [ ! -f backend/dist/index.js ] || [ "$(cat backend/dist/.built-from 2>/dev/null)" != "$REV" ]; then
   echo "Building the backend…"; (cd backend && npm install --no-audit --no-fund && npm run build) && echo "$REV" > backend/dist/.built-from
 fi
